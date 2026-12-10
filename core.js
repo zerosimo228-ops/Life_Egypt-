@@ -4,7 +4,9 @@ import {buildWorld} from "./world.js";
 import {loadSave,saveGame,loadSettings,exportSave,importSave} from "./save.js";
 import {openSettings} from "./settings.js";
 import {normalizeProfile,advanceTime} from "./الجزء الثاني/systems.js";
+
 import {openGamePanel} from "./الجزء الثاني/integration.js";
+
 import {addAmbientActors,addTraffic,createSound} from "./الجزء الثاني/ambient.js";
 
 const $=id=>document.getElementById(id),loading=$("loading");
