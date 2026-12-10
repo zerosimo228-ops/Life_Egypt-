@@ -11,6 +11,7 @@ const $=id=>document.getElementById(id),loading=$("loading");
 let state=normalizeProfile(loadSave()||{});state.settings=loadSettings(DEFAULT_SETTINGS);
 let THREE,renderer,scene,camera,player,pedestrians,traffic,sound;
 const keys={forward:false,back:false,left:false,right:false};
+
 function setPanel(title,html){$("panelTitle").textContent=title;$("panelContent").innerHTML=html;$("overlay").classList.add("open")}
 function changed(){state.player={x:player?.group.position.x??state.player.x,z:player?.group.position.z??state.player.z};saveGame(state);refreshHud()}
 function refreshHud(){ $("money").textContent=state.money.toLocaleString("ar-EG")+" ج.م";$("clock").textContent=String(state.hour).padStart(2,"0")+":"+String(state.minute).padStart(2,"0");$("status").textContent=`طاقة ${Math.round(state.energy)}% · جوع ${Math.round(state.hunger)}%`; }
@@ -46,26 +47,26 @@ function bindControls(){
 }
 async function boot(){
  try{
-  THREE=await import(THREE_URL);
-  const canvas=$("game");renderer=new THREE.WebGLRenderer({canvas,antialias:state.settings.graphics!=="low",alpha:false});
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1,state.settings.graphics==="low"?1:1.2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=!!state.settings.shadows;
-  scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);camera.position.set(0,6,11);
-  buildWorld(THREE,scene);pedestrians=addAmbientActors(THREE,scene);traffic=addTraffic(THREE,scene);player=new Player(THREE,scene);
-  player.group.position.set(Number(state.player.x)||0,0,Number(state.player.z)||4);
-  sound=createSound(state.settings);bindControls();refreshHud();
-  let last=performance.now(),saveClock=0,gameClock=0,frameCount=0,fpsClock=0;
-  const fps=$("fps");
-  function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.05);last=now;gameClock+=dt;saveClock+=dt;fpsClock+=dt;frameCount++;
-   player.update(dt,keys);pedestrians.update(dt);traffic.update(dt);
-   const p=player.group.position;camera.position.lerp(new THREE.Vector3(p.x,6.1,p.z+10.5),.08);camera.lookAt(p.x,2.8,p.z+2.6);
-   if(gameClock>=30){advanceTime(state,1);gameClock=0;refreshHud();}
-   if(saveClock>=20){changed();saveClock=0;}
-   if(fpsClock>=1){fps.textContent=`${frameCount} FPS`;fps.style.display=state.settings.showFps?"block":"none";frameCount=0;fpsClock=0;}
-   renderer.render(scene,camera);
-  }
-  requestAnimationFrame(animate);
-  addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-  refreshSettings();refreshHud();loading.classList.add("done");setTimeout(()=>loading.remove(),450);
+ THREE=await import(THREE_URL);
+ const canvas=$("game");renderer=new THREE.WebGLRenderer({canvas,antialias:state.settings.graphics!=="low",alpha:false});
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,state.settings.graphics==="low"?1:1.2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=!!state.settings.shadows;
+ scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);camera.position.set(0,6,11);
+ buildWorld(THREE,scene);pedestrians=addAmbientActors(THREE,scene);traffic=addTraffic(THREE,scene);player=new Player(THREE,scene);
+ player.group.position.set(Number(state.player.x)||0,0,Number(state.player.z)||4);
+ sound=createSound(state.settings);bindControls();refreshHud();
+ let last=performance.now(),saveClock=0,gameClock=0,frameCount=0,fpsClock=0;
+ const fps=$("fps");
+ function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.05);last=now;gameClock+=dt;saveClock+=dt;fpsClock+=dt;frameCount++;
+ player.update(dt,keys);pedestrians.update(dt);traffic.update(dt);
+ const p=player.group.position;camera.position.lerp(new THREE.Vector3(p.x,6.1,p.z+10.5),.08);camera.lookAt(p.x,2.8,p.z+2.6);
+ if(gameClock>=30){advanceTime(state,1);gameClock=0;refreshHud();}
+ if(saveClock>=20){changed();saveClock=0;}
+ if(fpsClock>=1){fps.textContent=`${frameCount} FPS`;fps.style.display=state.settings.showFps?"block":"none";frameCount=0;fpsClock=0;}
+ renderer.render(scene,camera);
+ }
+ requestAnimationFrame(animate);
+ addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+ refreshSettings();refreshHud();loading.classList.add("done");setTimeout(()=>loading.remove(),450);
  }catch(err){console.error(err);loading.innerHTML='<b>NOVA LIFE</b><span>تعذر تحميل محرك الرسومات. تأكد من الإنترنت وحدّث الصفحة.</span><button id="retry" class="action">إعادة المحاولة</button>'; $("retry").onclick=()=>location.reload();}
 }
 boot();
